@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tanaman Sereh</title>
+    <style>
+        /* ==========================================================================
+           1. SETUP AWAL & BASE STYLE
+           ========================================================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #071708 0%, #010501 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+            padding: 20px 0;
+        }
+
+        /* ==========================================================================
+           2. EFEK BACKGROUND ANIMASI DAUN SEREH JATUH
+           ========================================================================== */
+        #leaf-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .falling-leaf {
+            position: absolute;
+            background: linear-gradient(to bottom, #81c784, #388e3c);
+            border-radius: 50% 0 50% 0; 
+            opacity: 0.5;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-50px) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.5;
+            }
+            90% {
+                opacity: 0.5;
+            }
+            100% {
+                transform: translateY(105vh) translateX(120px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* ==========================================================================
+           3. HALAMAN INTRO (OPENING SCREEN & IDENTITAS)
+           ========================================================================== */
+        #intro-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, #0a210b 0%, #010301 100%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: #ffffff;
+            transition: all 0.3s ease-out;
+            padding: 20px;
+        }
+
+        .intro-logo {
+            font-size: 80px;
+            margin-bottom: 15px;
+            animation: pulse 2.5s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+            100% { transform: scale(1); }
+        }
+
+        .intro-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            background: linear-gradient(to right, #a5d6a7, #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 25px;
+        }
+
+        /* Desain Box Kartu Nama Identitas */
+        .intro-profile-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(129, 199, 132, 0.2);
+            padding: 20px 35px;
+            border-radius: 16px;
+            margin-bottom: 40px;
+            max-width: 450px;
+            width: 100%;
+            backdrop-filter: blur(10px);
+        }
+
+        .profile-line {
+            font-size: 1.1rem;
+            color: #e2f1e3;
+            line-height: 1.8;
+            text-align: left;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .profile-line span.label {
+            color: #81c784;
+            font-weight: 600;
+        }
+
+        .profile-line span.value {
+            font-weight: 700;
+            color: #ffffff;
+            text-align: right;
+        }
+
+        .btn-start {
+            padding: 15px 45px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #030c04;
+            background: #ffffff;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            transition: 0.2s;
+        }
+
+        .btn-start:hover {
+            transform: scale(1.05);
+            background: #e8f5e9;
+        }
+
+        /* ==========================================================================
+           4. CONTAINER UTAMA CONTENT
+           ========================================================================== */
+        .app-container {
+            width: 92%;
+            max-width: 650px;
+            height: auto;
+            min-height: 550px;
+            background: rgba(8, 20, 10, 0.75);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            padding: 30px;
+            opacity: 0;
+            transform: scale(0.98);
+            transition: all 0.4s ease-out;
+            position: relative;
+        }
+
+        .app-container.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .presentasi-tag {
+            font-size: 0.8rem;
+            color: #81c784;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        /* ==========================================================================
+           5. AREA TEXT KONTEN & SCROLLBAR ANTI TERPOTONG
+           ========================================================================== */
+        .content-display {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            max-height: 420px;
+            overflow-y: auto;
+            padding-right: 8px;
+            margin-bottom: 20px;
+        }
+
+        .content-display::-webkit-scrollbar {
+            width: 4px;
+        }
+        .content-display::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+        }
+
+        .slide-wrapper {
+            transition: all 0.2s ease-out;
+            opacity: 1;
+            transform: translateX(0);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .slide-out {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+
+        .slide-in {
+            opacity: 0;
+            transform: translateX(20px);
+        }
+
+        .materi-title {
+            font-size: 1.6rem;
+            color: #ffffff;
+            font-weight: 700;
+            line-height: 1.3;
+            border-bottom: 2px solid rgba(129, 199, 132, 0.3);
+            padding-bottom: 10px;
+        }
+
+        .materi-text-box {
+            font-size: 1.05rem;
+            color: #e2f1e3;
+            line-height: 1.7;
+            text-align: justify;
+        }
+
+        .ciri-highlight {
+            padding: 15px;
+            background: rgba(30, 90, 35, 0.35);
+            border-left: 5px solid #81c784;
+            border-radius: 6px;
+            font-size: 1rem;
+            color: #ffffff;
+            line-height: 1.5;
+            margin-top: 5px;
+        }
+
+        .ciri-tag {
+            font-weight: 700;
+            color: #a5d6a7;
+            display: block;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+        }
+
+        /* ==========================================================================
+           6. CONTROL BAR TOMBOL NAVIGASI
+           ========================================================================== */
+        .control-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            background: transparent;
+        }
+
+        .counter-badge {
+            font-size: 0.85rem;
+            color: #a5d6a7;
+            font-weight: 600;
+            background: rgba(76, 175, 80, 0.15);
+            padding: 8px 15px;
+            border-radius: 30px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            padding: 10px 24px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-back {
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+        }
+        .btn-back:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .btn-forward {
+            background: linear-gradient(135deg, #66bb6a 0%, #1b5e20 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 15px rgba(27, 94, 32, 0.3);
+        }
+        .btn-forward:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.15;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* ==========================================================================
+           7. LAYAR UCAPAN SELESAI
+           ========================================================================== */
+        .closing-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #061407;
+            border-radius: 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease-in-out;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .closing-container.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .closing-icon {
+            font-size: 65px;
+            margin-bottom: 15px;
+        }
+
+        .closing-title {
+            color: #ffffff;
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+        }
+
+        .closing-desc {
+            color: #a5d6a7;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 35px;
+            max-width: 500px;
+        }
+
+        .closing-btn-group {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn-action {
+            padding: 12px 30px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-repeat {
+            background: #ffffff;
+            color: #061407;
+        }
+        .btn-repeat:hover {
+            background: #e8f5e9;
+            transform: translateY(-2px);
+        }
+
+        .btn-close-app {
+            background: #d32f2f;
+            color: #ffffff;
+            box-shadow: 0 4px 15px rgba(211, 47, 47, 0.3);
+        }
+        .btn-close-app:hover {
+            background: #b71c1c;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="leaf-container"></div>
+
+    <!-- SCREEN 1: INTRO PRESENTASI + IDENTITAS SISWA -->
+    <div id="intro-overlay">
+        <div class="intro-logo">🌿</div>
+        <h1 class="intro-title">Mempelajari Tanaman Sereh</h1>
+        
+        <!-- Box Identitas Pengenal -->
+        <div class="intro-profile-card">
+            <div class="profile-line">
+                <span class="label">Nama :</span>
+                <span class="value">I Putu Agus Satrya Putra</span>
+            </div>
+            <div class="profile-line">
+                <span class="label">No Absen :</span>
+                <span class="value">14</span>
+            </div>
+            <div class="profile-line">
+                <span class="label">Kelas :</span>
+                <span class="value">7F</span>
+            </div>
+        </div>
+
+        <button class="btn-start" onclick="gassMulai()">Mulai Masuk ke Materi</button>
+    </div>
+
+    <!-- SCREEN 2: MAIN PRESENTATION CARD -->
+    <div class="app-container" id="mainApp">
+        <div class="presentasi-tag">📊 Materi Tentang Tanaman Sereh</div>
+        
+        <div class="content-display" id="scrollContainer">
+            <div class="slide-wrapper" id="slideWrapper">
+                <h2 class="materi-title" id="titleArea">Memuat Judul Materi...</h2>
+                <p class="materi-text-box" id="textArea">Memuat Deskripsi Presentasi...</p>
+                <div class="ciri-highlight" id="ciriContainer">
+                    <span class="ciri-tag">Karakteristik & Ciri Pokok</span>
+                    <span id="ciriArea">Memuat Data Ciri Utama...</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="control-bar">
+            <span class="counter-badge" id="counterArea">Halaman 1 dari 20</span>
+            <div class="btn-group">
+                <button class="nav-btn btn-back" id="backBtn" onclick="pindahHalaman(-1)" disabled>Kembali</button>
+                <button class="nav-btn btn-forward" id="forwardBtn" onclick="pindahHalaman(1)">Lanjut</button>
+            </div>
+        </div>
+
+        <!-- SCREEN 3: LAYAR SELESAI -->
+        <div class="closing-container" id="closingOverlay">
+            <div class="closing-icon">🙏</div>
+            <h3 class="closing-title">Sekian, Terima Kasih</h3>
+            <p class="closing-desc">Seluruh rangkaian materi presentasi mengenai tanaman sereh dari halaman 1 sampai 20 telah disampaikan secara menyeluruh. Mohon maaf atas segala kekurangan selama penyampaian data.</p>
+            <div class="closing-btn-group">
+                <button class="btn-action btn-repeat" onclick="ulangMateri()">Ulangi Slide</button>
+                <button class="btn-action btn-close-app" onclick="keluarBrowser()">Tutup Website</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // DATA 20 HALAMAN BAHASA PRESENTASI SERIUS
+        const dataSerehSmp = [
+            { 
+                title: "1. Pengertian dan Kedudukan Tanaman Sereh", 
+                text: "Tanaman sereh merupakan salah satu jenis tumbuhan herba menahun yang tergolong ke dalam suku Poaceae atau rumput-rumputan. Tanaman ini tumbuh secara alami di kawasan tropis Asia yang memiliki iklim hangat dan lembap, termasuk di wilayah Indonesia. Dalam kajian botani, sereh tidak dianggap sebagai gulma atau rumput liar biasa, melainkan diklasifikasikan sebagai tanaman budidaya yang kaya akan manfaat karena seluruh bagian strukturnya dapat digunakan untuk kebutuhan pangan maupun obat.", 
+                ciri: "Tumbuh tegak membentuk rumpun yang padat dan mengeluarkan aroma sitrus yang kuat ketika pelepahnya dipatahkan." 
+            },
+            { 
+                title: "2. Taksonomi dan Pembagian Spesies", 
+                text: "Berdasarkan tata nama ilmiah biologi, tanaman sereh dikelompokkan ke dalam marga atau genus Cymbopogon. Di lingkungan sekitar, terdapat dua jenis spesies utama yang paling sering dimanfaatkan dan dipelajari dalam sekolah. Jenis yang pertama adalah Cymbopogon citratus yang sering disebut sereh dapur untuk penyedap makanan, dan jenis kedua adalah Cymbopogon nardus yang dikenal sebagai sereh wangi untuk bahan dasar pembuatan minyak atsiri industri.", 
+                ciri: "Memiliki nama ilmiah yang diawali dengan kata genus Cymbopogon dengan karakter wangi komparatif yang berbeda." 
+            },
+            { 
+                title: "3. Morfologi Bagian Daun Sereh", 
+                text: "Daun tanaman sereh memiliki bentuk fisik garis memanjang yang pipih dan tipis, sekilas menyerupai karakteristik daun rumput ilalang. Daun-daun ini tumbuh berhimpitan dan saling membungkus di bagian pangkal bawah tanaman. Jika diamati secara saksama, permukaan atas dan bawah daun memiliki tekstur yang agak kesat dan kasar akibat bulu-bulu halus, serta bagian tepi daunnya cukup tajam sehingga dapat melukai kulit apabila disentuh dengan tidak hati-hati.", 
+                ciri: "Tepi daun terasa kasar dan tajam, susunan tulang daun sejajar, serta bagian ujung daun meruncing ke satu titik." 
+            },
+            { 
+                title: "4. Struktur Anatomi Batang Semu", 
+                text: "Bagian pangkal bumbu sereh yang tebal dan sering digunakan untuk memasak sebenarnya bukan merupakan komponen batang sejati. Struktur tersebut diidentifikasi sebagai batang semu yang terbentuk dari pelepah-pelepah daun pipih yang tumbuh saling membungkus satu sama lain secara padat dan berlapis-lapis. Batang sejati tanaman sereh sendiri berukuran sangat pendek, keras, dan terletak di bagian paling bawah tersembunyi di dalam tanah.", 
+                ciri: "Batang berbentuk silindris pejal, berwarna putih gading di area umbi bawah, dan berubah hijau di bagian atas." 
+            },
+            { 
+                title: "5. Karakteristik Sistem Akar Serabut", 
+                text: "Tanaman sereh ditopang oleh sistem perakaran jenis serabut yang memiliki percabangan sangat banyak dan padat. Jaringan akar serabut ini tumbuh melekat langsung dari bagian bawah bonggol batang semu dan menyebar luas di lapisan permukaan tanah atas. Karena kerapatan akarnya sangat tinggi dan cengkeramannya kuat, rumpun tanaman sereh sering difungsikan sebagai tanaman penahan tanah di daerah lereng untuk meminimalisir risiko erosi.", 
+                ciri: "Akar berbentuk serabut tebal berwarna cokelat muda dengan daya ikat tanah sekitar yang sangat tinggi." 
+            },
+            { 
+                title: "6. Habitat dan Kondisi Lingkungan Tumbuh", 
+                text: "Tanaman sereh memiliki tingkat adaptasi lingkungan yang sangat baik dan tidak memerlukan perawatan yang rumit. Sereh dapat tumbuh secara optimal di daerah beriklim tropis dengan ketinggian ideal berkisar antara 100 hingga 1.000 meter di atas permukaan laut. Tumbuhan ini memerlukan pasokan air yang stabil serta paparan cahaya matahari langsung sepanjang hari. Pertumbuhan pelepahnya akan jauh lebih maksimal pada tanah yang gembur.", 
+                ciri: "Mampu bertahan hidup di cuaca panas ekstrem asalkan kelembapan tanah di area perakaran tetap terjaga." 
+            },
+            { 
+                title: "7. Analisis Kimia Senyawa Sitral", 
+                text: "Komponen kimia organik utama yang terdapat di dalam minyak esensial tanaman sereh dapur adalah senyawa Sitral. Senyawa Sitral ini merupakan kombinasi alami dari dua komponen isomer aromatik, yaitu geranial dan neral. Keberadaan zat sitral inilah yang memicu munculnya aroma wangi khas lemon yang segar ketika jaringan pelepah sereh memar atau dipotong. Dalam uji laboratorium, sitral terbukti memiliki aktivitas anti-bakteri alami.", 
+                ciri: "Kandungan minyak atsiri yang didominasi oleh fraksi senyawa kimia Sitral penentu aroma buah lemon." 
+            },
+            { 
+                title: "8. Zat Aktif Kandungan Sereh Wangi", 
+                text: "Berbeda dengan varietas sereh dapur, pada spesies sereh wangi (Cymbopogon nardus), kandungan zat kimia aktifnya didominasi oleh senyawa Sitronela dan Geraniol. Komonstrasi zat kimia ini jauh lebih pekat dan menghasilkan wangi aromatik yang sangat menyengat bagi indra penciuman hewan serangga. Sifat senyawa sitronela yang mudah menguap ke udara bebas ini membuatnya sangat efektif untuk digunakan sebagai pengusir serangga.", 
+                ciri: "Aroma penguapan minyak atsiri yang sangat tajam, menusuk, dan tidak memiliki cita rasa untuk kuliner." 
+            },
+            { 
+                title: "9. Profil Kandungan Nutrisi Tanaman", 
+                text: "Meskipun sekilas tampilannya hanya menyerupai tanaman rumput biasa, jaringan internal batang sereh menyimpan berbagai macam zat mikronutrien yang berguna bagi kesehatan manusia. Berdasarkan analisis ilmu gizi, sebatang sereh segar mengandung mineral penting seperti kalsium untuk pertumbuhan tulang, magnesium, kalium untuk fungsi otot, zat besi untuk darah, serta diperkaya dengan senyawa vitamin A, vitamin B kompleks, dan vitamin C.", 
+                ciri: "Memiliki kandungan elemen mineral makro esensial serta antioksidan tinggi di sel parenkim batangnya." 
+            },
+            { 
+                title: "10. Manfaat Efek Detoksifikasi Alami", 
+                text: "Mengkonsumsi air seduhan tanaman sereh secara teratur diketahui dapat membantu melancarkan proses pembuangan zat sisa dari dalam tubuh manusia. Hal ini terjadi karena sereh memiliki kandungan yang bersifat diuretik alami. Zat aktif di dalam sereh akan merangsang organ ginjal untuk bekerja lebih aktif dalam menyaring aliran darah, kemudian mempercepat pembuangan zat sisa beracun dan kadar garam berlebih melalui cairan urine.", 
+                ciri: "Efek stimulan diuretik yang meningkatkan volume sekresi air seni guna membersihkan saluran kemih." 
+            },
+            { 
+                title: "11. Menjaga Kesehatan Saluran Pencernaan", 
+                text: "Sereh memiliki khasiat tradisional yang sangat baik untuk mengatasi berbagai macam gangguan pada lambung dan usus, seperti gejala perut kembung, begah, dan diare. Senyawa antimikroba yang terdapat di dalam minyak atsiri sereh bekerja mengontrol populasi bakteri patogen yang merugikan di saluran pencernaan. Selain itu, efek hangat dari air seduhan sereh dapat membantu merelaksasi ketegangan otot polos dinding lambung.", 
+                ciri: "Sifat karminatif tinggi yang mempercepat proses pelepasan akumulasi gas berlebih dari dalam lambung." 
+            },
+            { 
+                title: "12. Fungsi Regulasi Kadar Lemak Darah", 
+                text: "Riset kesehatan modern menunjukkan bahwa komponen ekstrak dari batang sereh memiliki kemampuan yang baik dalam membantu mengontrol kadar kolesterol tubuh. Komponen serat larut dan senyawa fitokimia di dalam sereh bekerja mengikat asam empedu di dalam saluran usus besar, sehingga penyerapan kadar kolesterol jahat (LDL) dari sisa makanan dapat ditekan dan kesehatan pembuluh darah tetap terjaga dengan baik.", 
+                ciri: "Aktivitas anti-hiperkolesterolemia alami yang mencegah terjadinya penumpukan plak pada pembuluh darah." 
+            },
+            { 
+                title: "13. Khasiat Anti-Inflamasi dan Analgesik", 
+                text: "Tanaman sereh mengandung senyawa antioksidan dari golongan polifenol yang memiliki kemampuan anti-inflamasi (anti-radang) serta analgetik (meredakan nyeri). Zat aktif ini bekerja dengan cara menghambat aktivitas enzim pemicu munculnya rasa radang di jaringan tubuh. Air rebusan sereh sangat cocok dimanfaatkan untuk mengurangi rasa nyeri sendi, pegal linu, dan memar otot setelah kelelahan beraktivitas.", 
+                ciri: "Adanya senyawa flavonoid aktif yang menenangkan peradangan pada sel otot dan jaringan sendi tubuh." 
+            },
+            { 
+                title: "14. Efek Sedatif dan Relaksasi Saraf", 
+                text: "Minyak esensial yang dihasilkan dari proses ekstraksi tanaman sereh sering diaplikasikan sebagai bahan utama terapi aroma karena terbukti memberikan efek menenangkan pada sistem saraf pusat manusia. Ketika uap aromatik sereh dihirup, partikel kimianya akan merangsang otak untuk memproduksi hormon endorfin yang memicu rasa rileks, sehingga bisa menurunkan tingkat stres pikiran, kecemasan, dan menyembuhkan insomnia.", 
+                ciri: "Aroma sedatif alami yang mampu menurunkan ketegangan saraf otak agar kualitas tidur meningkat." 
+            },
+            { 
+                title: "15. Pemanfaatan dalam Industri Kuliner", 
+                text: "Di dalam dunia pengolahan masakan masakan nusantara, sereh menempati posisi sebagai bumbu aromatik utama yang tidak bisa digantikan. Bagian yang digunakan adalah pangkal batang semu putih yang digeprek hingga memar agar kelenjar minyak atsirinya emat dan keluar. Sereh berfungsi untuk memberikan aroma segar pada masakan berkuah seperti soto, gulai, kari, sekaligus efektif menghilangkan bau amis pada daging.", 
+                ciri: "Mengandung kantung minyak aromatik kuliner di lapisan pelepah terdalam yang pekat dan tahan panas masakan." 
+            },
+            { 
+                title: "16. Nilai Ekonomis Komoditas Minyak Atsiri", 
+                text: "Secara bisnis industri perkebunan, sereh wangi dipanen dalam skala besar untuk diambil minyak murninya melalui metode penyulingan uap (distilasi). Minyak sereh wangi atau citronella oil merupakan komoditas ekspor yang sangat dicari oleh negara-negara maju. Minyak hasil sulingan ini dihargai mahal karena menjadi bahan baku utama yang wajib ada dalam industri kosmetik, sabun kesehatan, parfum, hingga bahan pembersih antiseptik.", 
+                ciri: "Cairan minyak esensial murni berwarna kuning pucat yang tidak mudah basi dan memiliki harga jual tinggi." 
+            },
+            { 
+                title: "17. Pembuatan Pestisida Nabati Ramah Lingkungan", 
+                text: "Ekstrak dari rebusan daun sereh wangi dapat dikembangkan menjadi produk pestisida nabati atau organik untuk melindungi lahan pertanian. Senyawa aktif kimia di dalam daun sereh bertindak sebagai racun kontak alami yang tidak disukai oleh hama perusak seperti ulat grayak, kutu daun, maupun belalang. Penggunaan pestisida sereh ini sangat aman karena tidak meninggalkan residu racun berbahaya pada hasil panen.", 
+                ciri: "Bersifat menolak makan serangga (antifeedant) tanpa merusak keseimbangan mikroorganisme baik tanah." 
+            },
+            { 
+                title: "18. Proteksi Alami Terhadap Serangga Nyamuk", 
+                text: "Ekstrak sitronela dari tumbuhan sereh merupakan bahan organik yang paling efektif digunakan dalam industri pembuatan losion anti nyamuk. Mekanisme kerjanya adalah ketika losion sereh dioleskan ke kulit, uap sitronela akan menguap dan memblokir organ sensor penciuman nyamuk. Hal ini membuat nyamuk kehilangan arah, menjadi pusing, dan tidak mampu mendeteksi keberadaan darah manusia di sekitarnya.", 
+                ciri: "Bahan repellan serangga alami yang memiliki durasi perlindungan lama dan aman bagi jaringan kulit." 
+            },
+            { 
+                title: "19. Teknik Perbanyakan Vegetatif Tanaman", 
+                text: "Proses budidaya dan penanaman sereh sangat mudah dipraktikkan karena menggunakan metode vegetatif sedia anakan. Pembibitan dilakukan dengan cara memisahkan beberapa anakan rumpun sereh yang sehat dan sudah memiliki akar mandiri dari rumpun induk utamanya. Bagian daun atas anakan kemudian dipotong setengah untuk mencegah penguapan berlebih, lalu bagian umbi akarnya langsung ditanam ke media tanah baru.", 
+                ciri: "Sistem perkembangbiakan vegetatif buatan yang memanfaatkan pemisahan tunas anakan berakar kuat." 
+            },
+            { 
+                title: "20. Manajemen Masa Panen Rumpun Sereh", 
+                text: "Tanaman sereh dapur biasanya dinilai telah memasuki fase matang dan siap dipanen secara massal apabila umur penanamannya sudah mencapai 8 hingga 10 bulan setelah masa tanam awal. Proses pemanenan dilakukan dengan cara membongkar tanah di sekitar rumpun menggunakan garpu tanah agar akar tidak putus, lalu seluruh rumpun diangkat. Batang dipotong sekitar 10-15 cm dari pangkal akar, dibersihkan dari tanah, lalu diikat rapi.", 
+                ciri: "Pemanenan dilakukan saat kondisi rumpun sudah sangat padat, daun bagian bawah mengering, dan batang menebal." 
+            }
+        ];
+
+        let indexHalaman = 0;
+        const wrapper = document.getElementById('slideWrapper');
+
+        function buatEfekDaun() {
+            const container = document.getElementById('leaf-container');
+            const jumlahDaun = 22; 
+
+            for (let i = 0; i < jumlahDaun; i++) {
+                const leaf = document.createElement('div');
+                leaf.classList.add('falling-leaf');
+                
+                const lebar = Math.random() * 6 + 4; 
+                const panjang = Math.random() * 38 + 22;
+                leaf.style.width = `${lebar}px`;
+                leaf.style.height = `${panjang}px`;
+                
+                leaf.style.left = `${Math.random() * 100}vw`;
+                
+                leaf.style.animationDuration = `${Math.random() * 4 + 4}s`;
+                leaf.style.animationDelay = `${Math.random() * 4}s`;
+                
+                container.appendChild(leaf);
+            }
+        }
+
+        function gassMulai() {
+            document.getElementById('intro-overlay').style.opacity = '0';
+            document.getElementById('intro-overlay').style.pointerEvents = 'none';
+            document.getElementById('mainApp').classList.add('active');
+            muatMateriLangsung();
+        }
+
+        function muatMateriLangsung() {
+            const data = dataSerehSmp[indexHalaman];
+            
+            document.getElementById('titleArea').innerText = data.title;
+            document.getElementById('textArea').innerText = data.text;
+            document.getElementById('ciriArea').innerText = data.ciri;
+            document.getElementById('counterArea').innerText = `Halaman ${indexHalaman + 1} dari ${dataSerehSmp.length}`;
+
+            document.getElementById('scrollContainer').scrollTop = 0;
+            document.getElementById('backBtn').disabled = (indexHalaman === 0);
+            
+            if (indexHalaman === dataSerehSmp.length - 1) {
+                document.getElementById('forwardBtn').innerText = "Selesai";
+            } else {
+                document.getElementById('forwardBtn').innerText = (indexHalaman === 0) ? "Mulai" : "Lanjut";
+            }
+        }
+
+        function pindahHalaman(arah) {
+            wrapper.classList.add('slide-out');
+
+            setTimeout(() => {
+                indexHalaman += arah;
+
+                if (indexHalaman >= 0 && indexHalaman < dataSerehSmp.length) {
+                    muatMateriLangsung();
+                    
+                    wrapper.classList.remove('slide-out');
+                    wrapper.classList.add('slide-in');
+
+                    setTimeout(() => {
+                        wrapper.classList.remove('slide-in');
+                    }, 50);
+
+                } else if (indexHalaman >= dataSerehSmp.length) {
+                    wrapper.classList.remove('slide-out');
+                    document.getElementById('closingOverlay').classList.add('show');
+                }
+            }, 120);
+        }
+
+        function ulangMateri() {
+            document.getElementById('closingOverlay').classList.remove('show');
+            indexHalaman = 0;
+            muatMateriLangsung();
+        }
+
+        function keluarBrowser() {
+            window.open('', '_self', '');
+            window.close();
+            
+            document.getElementById('closingOverlay').innerHTML = `
+                <div class="closing-icon">❌</div>
+                <h3 class="closing-title">Aplikasi Ditutup</h3>
+                <p class="closing-desc">Sesi presentasi kelompok telah berakhir. Silakan klik tanda silang (X) pada bilah tab browser Anda secara manual untuk kembali ke halaman utama.</p>
+            `;
+        }
+
+        window.onload = buatEfekDaun;
+    </script>
+</body>
+</html>
